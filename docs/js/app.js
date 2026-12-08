@@ -1,8 +1,8 @@
-import { BannerAnimator } from "./animator.js?v=10";
-import { loadBannerFonts } from "./text_texture.js?v=10";
-import { WebGLBannerRenderer } from "./renderer.js?v=10";
-import { exportClientMov, exportClientWebM } from "./client_exporter.js?v=10";
-import { mountColorPicker } from "./color_picker.js?v=10";
+import { BannerAnimator } from "./animator.js?v=11";
+import { loadBannerFonts } from "./text_texture.js?v=11";
+import { WebGLBannerRenderer } from "./renderer.js?v=11";
+import { exportClientMov, exportClientWebM } from "./client_exporter.js?v=11";
+import { mountColorPicker } from "./color_picker.js?v=11";
 
 const LANGUAGE_PRESETS = {
   en: { title: "YOU FOUND", prize: "PIRATE SHOP ACCESS" },
@@ -318,7 +318,7 @@ async function boot() {
     });
   }
   const apiUrls = IS_STATIC
-    ? ["./data/shaders.json", "./data/animations.json", "./data/default_state.json", "./data/layout.json", "./data/presets.json"]
+    ? ["./data/shaders.json?v=11", "./data/animations.json?v=11", "./data/default_state.json?v=11", "./data/layout.json?v=11", "./data/presets.json?v=11"]
     : ["./api/shaders", "./api/animations", "./api/default_state", "./api/layout", "./api/presets"];
   try {
     const [shadersResp, animsResp, defResp, layoutResp, presetsResp] = await Promise.all([

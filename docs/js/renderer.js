@@ -1,7 +1,7 @@
 // 1:1 WebGL2 port of BannerRenderer/render_banner.py using DXBC-decompiled shaders + shared layout_spec.json
 
-import { renderOutlinedTextCanvas, renderBigPrizeMaskCanvas } from "./text_texture.js?v=10";
-import { solveLayout } from "./layout.js?v=10";
+import { renderOutlinedTextCanvas, renderBigPrizeMaskCanvas } from "./text_texture.js?v=11";
+import { solveLayout } from "./layout.js?v=11";
 
 function mat3Mul(a, b) {
   const out = new Float32Array(9);
@@ -341,13 +341,19 @@ export class WebGLBannerRenderer {
       const mBpBox = uTransform(bpState, L.bigPrize.w, L.bigPrize.h, mRoot, L.bigPrize.x, L.bigPrize.y);
       const mBpTex = mat3Mul(mBpBox, mat3Translate(L.bigPrize.texOffsetX, L.bigPrize.texOffsetY));
       this._bindTex(0, this.textures.bigPrize);
-      const bc = recolorRgba(bp.color, this.themeColor);
+      const bc = bp.color;
       this._drawQuad(
         "BigPrizeFont",
         mBpTex,
         [L.bigPrize.texW, L.bigPrize.texH],
         [bc[0], bc[1], bc[2], bc[3] * bp.opacity * rootOp],
-        { extraUniforms: { u_Tex: 0, SelectionColor: [0, 0, 0, 0] } }
+        {
+          extraUniforms: {
+            u_Tex: 0,
+            SelectionColor: [0, 0, 0, 0],
+            u_ThemeColor: this.themeColor ? [this.themeColor[0], this.themeColor[1], this.themeColor[2], 1.0] : [0, 0, 0, 0],
+          },
+        }
       );
     }
 
