@@ -1,8 +1,8 @@
-import { BannerAnimator } from "./animator.js?v=14";
-import { loadBannerFonts } from "./text_texture.js?v=14";
-import { WebGLBannerRenderer } from "./renderer.js?v=14";
-import { exportClientMov, exportClientWebM } from "./client_exporter.js?v=14";
-import { mountColorPicker } from "./color_picker.js?v=14";
+import { BannerAnimator } from "./animator.js?v=15";
+import { loadBannerFonts } from "./text_texture.js?v=15";
+import { WebGLBannerRenderer } from "./renderer.js?v=15";
+import { exportClientMov, exportClientWebM } from "./client_exporter.js?v=15";
+import { mountColorPicker } from "./color_picker.js?v=15";
 
 const LANGUAGE_PRESETS = {
   en: { title: "YOU FOUND", prize: "PIRATE SHOP ACCESS" },
@@ -22,7 +22,7 @@ const LANGUAGE_PRESETS = {
 };
 
 const IS_STATIC = document.body?.dataset?.static === "1";
-const AUDIO_PIRATE_URL = "./assets/audio/SFX_PirateToken_WithMusic.wav";
+const AUDIO_PIRATE_URL = "./assets/audio/SFX_PirateToken_WithMusic.wav?v=15";
 const AUDIO_GOLD_URL = "./assets/audio/SFX_Treasure_Banner_Gold_Tier_NoRamp_V4.wav";
 const AUDIO_SILVER_URL = "./assets/audio/Treasure_Banners_SFX_009_007_no_ramp_Silver.wav";
 const DEFAULT_REWARD_URL = "./assets/textures/T_UI_Delilah_ItemShop_Token_L.png";
