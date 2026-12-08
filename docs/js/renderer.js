@@ -126,6 +126,26 @@ function createTextureFromSource(gl, source, { repeat = false, srgb = false } = 
   return { tex, width: source.width, height: source.height };
 }
 
+function recolorRgba(rgba, themeRgb) {
+  if (!themeRgb) return rgba;
+  const [r, g, b, a = 1.0] = rgba;
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const sat = mx > 1e-4 ? (mx - mn) / mx : 0.0;
+  if (sat < 0.08) return rgba;
+  const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const [tr, tg, tb] = themeRgb;
+  const tLuma = Math.max(0.14, 0.2126 * tr + 0.7152 * tg + 0.0722 * tb);
+  const scale = luma / tLuma;
+  const blend = Math.min(1.0, sat * 1.35);
+  return [
+    r * (1 - blend) + tr * scale * blend,
+    g * (1 - blend) + tg * scale * blend,
+    b * (1 - blend) + tb * scale * blend,
+    a,
+  ];
+}
+
 function loadImage(url) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -170,6 +190,7 @@ export class WebGLBannerRenderer {
     this.textMetrics = {};
     this.clearColor = [0, 0, 0, 0];
     this.prizeColorOverride = null;
+    this.themeColor = null; // null = default gold, or [r, g, b] in 0..1
     this.compactFraming = false;
     this.wingGap = 40.0;
   }
@@ -290,20 +311,21 @@ export class WebGLBannerRenderer {
       this._bindTex(1, this.textures.noiseBlurred);
       const sc = gr.scalars;
       const co = gr.colors;
+      const th = this.themeColor;
       this._drawQuad("GoldenRaysParticles", mGr, [L.godRays.w, L.godRays.h], [1, 1, 1, gr.opacity * rootOp], {
         extraUniforms: {
           u_Time: t, t0: 0, t1: 1,
-          BackColorOuter: co.BackColorOuter, BackRadius: sc.BackRadius,
-          BackColorInner: co.BackColorInner, BackDensity: sc.BackDensity,
-          RayColorEdge: co.RayColorEdge, BackOpacity: sc.BackOpacity,
-          RayColorCenter: co.RayColorCenter, AnimSpeed: sc.AnimSpeed,
+          BackColorOuter: recolorRgba(co.BackColorOuter, th), BackRadius: sc.BackRadius,
+          BackColorInner: recolorRgba(co.BackColorInner, th), BackDensity: sc.BackDensity,
+          RayColorEdge: recolorRgba(co.RayColorEdge, th), BackOpacity: sc.BackOpacity,
+          RayColorCenter: recolorRgba(co.RayColorCenter, th), AnimSpeed: sc.AnimSpeed,
           RaysPosX: sc.RaysPosX, RaysPosY: sc.RaysPosY,
           ShineRadius: sc.ShineRadius, ShineDensity: sc.ShineDensity,
-          ParticleColor: co.ParticleColor, AnimSpeedParticles: sc.AnimSpeedParticles,
+          ParticleColor: recolorRgba(co.ParticleColor, th), AnimSpeedParticles: sc.AnimSpeedParticles,
           Density: sc.Density, GlowParticles: sc.GlowParticles,
           ShardsMovement: sc.ShardsMovement, ScaleParticles: sc.ScaleParticles,
-          ShardsColor1: co.ShardsColor1, ShardsSize: sc.ShardsSize,
-          ShardsColor2: co.ShardsColor2, ShardsGrowth: sc.ShardsGrowth,
+          ShardsColor1: recolorRgba(co.ShardsColor1, th), ShardsSize: sc.ShardsSize,
+          ShardsColor2: recolorRgba(co.ShardsColor2, th), ShardsGrowth: sc.ShardsGrowth,
           ShardsDeath: -sc.ShardsDeath, ShardsSharpness: -sc.ShardsSharpness,
           ShardsBirth: sc.ShardsBirth, Intesity: sc.Intesity,
           BackScaleX: sc.BackScaleX, BackScaleY: sc.BackScaleY,
@@ -319,7 +341,7 @@ export class WebGLBannerRenderer {
       const mBpBox = uTransform(bpState, L.bigPrize.w, L.bigPrize.h, mRoot, L.bigPrize.x, L.bigPrize.y);
       const mBpTex = mat3Mul(mBpBox, mat3Translate(L.bigPrize.texOffsetX, L.bigPrize.texOffsetY));
       this._bindTex(0, this.textures.bigPrize);
-      const bc = bp.color;
+      const bc = recolorRgba(bp.color, this.themeColor);
       this._drawQuad(
         "BigPrizeFont",
         mBpTex,
@@ -346,7 +368,8 @@ export class WebGLBannerRenderer {
         this._bindTex(0, this.textures.noiseParticles);
         this._bindTex(1, this.textures.noiseBlurred);
         const sc = rbg.scalars;
-        this._drawQuad("BasePrize", mRbg, [L.rewardBG.w, L.rewardBG.h], [1, 1, 1, rbg.opacity * vbOp], {
+        const rbgTint = this.themeColor ? recolorRgba([1.0, 0.82, 0.3, 1.0], this.themeColor) : [1, 1, 1, 1];
+        this._drawQuad("BasePrize", mRbg, [L.rewardBG.w, L.rewardBG.h], [rbgTint[0], rbgTint[1], rbgTint[2], rbg.opacity * vbOp], {
           extraUniforms: {
             u_Time: t, t0: 0, t1: 1,
             VibrationAmplitude: sc.VibrationAmplitude, Rotation: sc.Rotation,
@@ -376,8 +399,8 @@ export class WebGLBannerRenderer {
         this._drawQuad("LevelupBrst_Rift", mIc, [L.circles.w, L.circles.h], [1, 1, 1, ic.opacity * vbOp], {
           additive: true,
           extraUniforms: {
-            Color_1: co.Color_1, Radius: sc.Radius,
-            Color_2: co.Color_2, RadialDensity: sc.RadialDensity,
+            Color_1: recolorRgba(co.Color_1, this.themeColor), Radius: sc.Radius,
+            Color_2: recolorRgba(co.Color_2, this.themeColor), RadialDensity: sc.RadialDensity,
             FlareAlpha: sc.FlareAlpha, Grow: sc.Grow,
             RingSize: sc.RingSize, Flare: sc.Flare,
             RingAlpha: sc.RingAlpha, Alpha: sc.Alpha,
@@ -405,9 +428,9 @@ export class WebGLBannerRenderer {
             worldOffset: [hOffset * accumScaleX, 0.0],
             extraUniforms: {
               Skew: sc.Skew, HorizontalOffset: hOffset,
-              BigLineStartColor: co["Big Line Start Color"], BigLineEndColor: co["Big Line End Color"],
+              BigLineStartColor: recolorRgba(co["Big Line Start Color"], this.themeColor), BigLineEndColor: recolorRgba(co["Big Line End Color"], this.themeColor),
               GlowRange: sc["Glow Range"], GlowIntensity: sc["Glow Intensity"],
-              FillSmall: fillSmall, SmallLineColor: co["Small Line Color"],
+              FillSmall: fillSmall, SmallLineColor: recolorRgba(co["Small Line Color"], this.themeColor),
               FillBig: sc["Fill Big"], BorderGlow: sc.BorderGlow,
               Softness: sc.Softness, SelectionColor: [0, 0, 0, 0],
             },
@@ -429,11 +452,11 @@ export class WebGLBannerRenderer {
           bracketsScale: sc.Scale,
           extraUniforms: {
             u_Time: t, t0: 0, t1: 1,
-            BracketInnerColor: co["Bracket Inner Color"], Scale: sc.Scale,
-            CenterGlowColor: co["Center Glow Color"], CenterGlowEdgeColor: co["Center Glow Edge Color"],
-            BracketOuterColor: co["Bracket Outer Color"], BracketInnerBorderColor: co["Bracket Inner Border Color"],
-            BracketGlowColor: co["Bracket Glow Color"], ThunderColor: co["Thunder Color"],
-            ThunderGlowColor: co["Thunder Glow Color"], TextGlowColor: co["Text Glow Color"],
+            BracketInnerColor: recolorRgba(co["Bracket Inner Color"], this.themeColor), Scale: sc.Scale,
+            CenterGlowColor: recolorRgba(co["Center Glow Color"], this.themeColor), CenterGlowEdgeColor: recolorRgba(co["Center Glow Edge Color"], this.themeColor),
+            BracketOuterColor: recolorRgba(co["Bracket Outer Color"], this.themeColor), BracketInnerBorderColor: recolorRgba(co["Bracket Inner Border Color"], this.themeColor),
+            BracketGlowColor: recolorRgba(co["Bracket Glow Color"], this.themeColor), ThunderColor: recolorRgba(co["Thunder Color"], this.themeColor),
+            ThunderGlowColor: recolorRgba(co["Thunder Glow Color"], this.themeColor), TextGlowColor: recolorRgba(co["Text Glow Color"], this.themeColor),
             SelectionColor: [0, 0, 0, 0],
           },
         });

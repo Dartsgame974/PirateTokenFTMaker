@@ -271,9 +271,18 @@
                     <option value="custom">Custom</option>
                   </select>
                   <div class="segmented" data-enhance-select="select-prize-color"></div>
-                  <input id="input-prize-color" type="color" class="input-color hidden" value="#ffffff" title="Pick custom title color" />
+                  <input id="input-prize-color" type="hidden" value="#ffffff" />
                 </div>
+                <div id="prize-custom-picker" class="hidden"></div>
               </div>
+            </section>
+
+            <section class="section">
+              <div class="section-heading-row">
+                <h2 class="section-title">Ambience color</h2>
+                <button type="button" id="btn-reset-theme" class="btn btn-ghost btn-xs hidden">Reset to default</button>
+              </div>
+              <div id="theme-color-picker"></div>
             </section>
 
             <section class="section">

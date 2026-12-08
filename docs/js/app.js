@@ -2,6 +2,7 @@ import { BannerAnimator } from "./animator.js";
 import { loadBannerFonts } from "./text_texture.js";
 import { WebGLBannerRenderer } from "./renderer.js";
 import { exportClientMov, exportClientWebM } from "./client_exporter.js";
+import { mountColorPicker } from "./color_picker.js";
 
 const LANGUAGE_PRESETS = {
   en: { title: "YOU FOUND", prize: "PIRATE SHOP ACCESS" },
@@ -41,6 +42,7 @@ const state = {
   clientFormat: "mov", // "mov" (Premiere Pro Alpha) | "webm"
   exportBg: "transparent", // "transparent" | "green" | "black"
   prizeColor: "auto",      // "auto" | "#FFFFFF" | custom hex
+  themeColor: "default",   // "default" | "#RRGGBB"
   speed: 1.0,
   t: 0.0,
   lastRaf: 0,
@@ -232,6 +234,7 @@ function renderOnce(clearColorOverride = null) {
   renderer.compactFraming = state.compactFraming;
   renderer.wingGap = state.wingGap;
   renderer.prizeColorOverride = state.prizeColor === "auto" ? null : hexToRgb01(state.prizeColor);
+  renderer.themeColor = state.themeColor === "default" ? null : hexToRgb01(state.themeColor);
   renderer.clearColor = clearColorOverride || [0, 0, 0, 0];
   renderer.renderFrame(evalState, animT + idleDt);
   updateTimeUI();
@@ -466,22 +469,65 @@ el("select-export-bg").addEventListener("change", (e) => {
   else setPreviewBackdrop("checker");
 });
 
-// Main Title color selector
+// Main Title color selector (integrated picker, no native OS dialog)
+const prizeCustomPicker = mountColorPicker({
+  container: el("prize-custom-picker"),
+  swatches: [
+    { label: "White", hex: "#FFFFFF" },
+    { label: "Gold", hex: "#FFE624" },
+    { label: "Sky Blue", hex: "#38BDF8" },
+    { label: "Pink", hex: "#F472B6" },
+    { label: "Mint Green", hex: "#4ADE80" },
+    { label: "Violet", hex: "#C084FC" },
+  ],
+  initialHex: "#FFFFFF",
+  onChange: (hex) => {
+    el("input-prize-color").value = hex;
+    if (el("select-prize-color").value === "custom") {
+      state.prizeColor = hex;
+      renderOnce();
+    }
+  },
+});
+
 el("select-prize-color").addEventListener("change", (e) => {
   const val = e.target.value;
-  const picker = el("input-prize-color");
+  const pickerWrap = el("prize-custom-picker");
   if (val === "custom") {
-    picker.classList.remove("hidden");
-    state.prizeColor = picker.value;
+    pickerWrap.classList.remove("hidden");
+    state.prizeColor = el("input-prize-color").value || "#FFFFFF";
   } else {
-    picker.classList.add("hidden");
+    pickerWrap.classList.add("hidden");
     state.prizeColor = val;
   }
   renderOnce();
 });
 
-el("input-prize-color").addEventListener("input", (e) => {
-  state.prizeColor = e.target.value;
+// Ambience / Theme color selector (integrated picker + Reset to default)
+const themePicker = mountColorPicker({
+  container: el("theme-color-picker"),
+  swatches: [
+    { label: "Default Gold", hex: "#F59E0B" },
+    { label: "Blue", hex: "#3B82F6" },
+    { label: "Pink", hex: "#EC4899" },
+    { label: "Yellow", hex: "#FACC15" },
+    { label: "Green", hex: "#22C55E" },
+    { label: "Purple", hex: "#A855F7" },
+    { label: "Cyan", hex: "#06B6D4" },
+    { label: "Red", hex: "#EF4444" },
+  ],
+  initialHex: "#F59E0B",
+  onChange: (hex) => {
+    state.themeColor = hex;
+    el("btn-reset-theme")?.classList.remove("hidden");
+    renderOnce();
+  },
+});
+
+el("btn-reset-theme")?.addEventListener("click", () => {
+  state.themeColor = "default";
+  if (themePicker) themePicker.setHex("#F59E0B", false);
+  el("btn-reset-theme")?.classList.add("hidden");
   renderOnce();
 });
 
@@ -666,6 +712,7 @@ async function runServerExport(format, layerOverride = null) {
         layer: exportLayer,
         bg: state.exportBg,
         prizeColor: state.prizeColor,
+        themeColor: state.themeColor,
         format,
         imageUrl: state.imageUrl,
         imageDataUrl: state.imageDataUrl,
