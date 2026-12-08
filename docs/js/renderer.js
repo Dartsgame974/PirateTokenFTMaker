@@ -1,7 +1,7 @@
 // 1:1 WebGL2 port of BannerRenderer/render_banner.py using DXBC-decompiled shaders + shared layout_spec.json
 
-import { renderOutlinedTextCanvas, renderBigPrizeMaskCanvas } from "./text_texture.js?v=9";
-import { solveLayout } from "./layout.js?v=9";
+import { renderOutlinedTextCanvas, renderBigPrizeMaskCanvas } from "./text_texture.js?v=10";
+import { solveLayout } from "./layout.js?v=10";
 
 function mat3Mul(a, b) {
   const out = new Float32Array(9);
@@ -368,14 +368,14 @@ export class WebGLBannerRenderer {
         this._bindTex(0, this.textures.noiseParticles);
         this._bindTex(1, this.textures.noiseBlurred);
         const sc = rbg.scalars;
-        const rbgTint = this.themeColor ? recolorRgba([1.0, 0.82, 0.3, 1.0], this.themeColor) : [1, 1, 1, 1];
-        this._drawQuad("BasePrize", mRbg, [L.rewardBG.w, L.rewardBG.h], [rbgTint[0], rbgTint[1], rbgTint[2], rbg.opacity * vbOp], {
+        this._drawQuad("BasePrize", mRbg, [L.rewardBG.w, L.rewardBG.h], [1, 1, 1, rbg.opacity * vbOp], {
           extraUniforms: {
             u_Time: t, t0: 0, t1: 1,
             VibrationAmplitude: sc.VibrationAmplitude, Rotation: sc.Rotation,
             Scale: sc.Scale, VibrationFrequency: sc.VibrationFrequency,
             Inflation: sc.Inflation, Density: sc.Density,
             AlphaExpansion: sc.AlphaExpansion, SelectionColor: [0, 0, 0, 0],
+            u_ThemeColor: this.themeColor ? [this.themeColor[0], this.themeColor[1], this.themeColor[2], 1.0] : [0, 0, 0, 0],
           },
         });
       }
@@ -475,7 +475,7 @@ export class WebGLBannerRenderer {
         if (pn.visible && pn.opacity * brOp > 0.001) {
           const pnc = this.prizeColorOverride
             ? [this.prizeColorOverride[0], this.prizeColorOverride[1], this.prizeColorOverride[2], pn.color[3]]
-            : pn.color;
+            : recolorRgba(pn.color, this.themeColor);
           const mPnBox = uTransform(pn, L.prizeName.w, L.prizeName.h, mBr, L.prizeName.x, L.prizeName.y);
           const mPnTex = mat3Mul(mPnBox, mat3Translate(L.prizeName.texOffsetX, L.prizeName.texOffsetY));
           this._bindTex(0, this.textures.prizeName);
