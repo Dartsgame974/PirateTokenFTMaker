@@ -318,7 +318,7 @@ async function boot() {
     });
   }
   const apiUrls = IS_STATIC
-    ? ["./data/shaders.json?v=11", "./data/animations.json?v=11", "./data/default_state.json?v=11", "./data/layout.json?v=11", "./data/presets.json?v=11"]
+    ? ["./data/shaders.json?v=12", "./data/animations.json?v=12", "./data/default_state.json?v=12", "./data/layout.json?v=12", "./data/presets.json?v=12"]
     : ["./api/shaders", "./api/animations", "./api/default_state", "./api/layout", "./api/presets"];
   try {
     const [shadersResp, animsResp, defResp, layoutResp, presetsResp] = await Promise.all([
