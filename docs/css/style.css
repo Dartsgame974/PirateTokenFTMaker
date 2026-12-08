@@ -332,6 +332,7 @@ body {
   background-size: calc(var(--check-size) * 2) calc(var(--check-size) * 2);
   background-position: 0 0;
   background-repeat: repeat;
+  image-rendering: pixelated;
 }
 
 #gl-canvas {
