@@ -1,7 +1,7 @@
 // 1:1 WebGL2 port of BannerRenderer/render_banner.py using DXBC-decompiled shaders + shared layout_spec.json
 
-import { renderOutlinedTextCanvas, renderBigPrizeMaskCanvas } from "./text_texture.js?v=11";
-import { solveLayout } from "./layout.js?v=11";
+import { renderOutlinedTextCanvas, renderBigPrizeMaskCanvas } from "./text_texture.js?v=13";
+import { solveLayout } from "./layout.js?v=13";
 
 function mat3Mul(a, b) {
   const out = new Float32Array(9);
@@ -253,7 +253,7 @@ export class WebGLBannerRenderer {
     gl.useProgram(p.prog);
     gl.enable(gl.BLEND);
     if (additive) {
-      gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.blendFunc(gl.ONE, gl.ONE);
     } else {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }

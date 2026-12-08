@@ -2,10 +2,21 @@
 // 1. QuickTime .mov (32-bit RGBA PNG-in-MOV + 16-bit PCM audio) — native Premiere Pro / DaVinci / AE Alpha support
 // 2. WebM (VP9/VP8 Alpha + Opus) via MediaRecorder
 
-import { muxQuickTimeMov } from "./mov_muxer.js?v=11";
+import { muxQuickTimeMov } from "./mov_muxer.js?v=13";
 
-function pickSupportedMimeType(hasAudio) {
-  const candidates = hasAudio
+function pickSupportedMimeType(hasAudio, preferMp4 = false) {
+  const mp4Candidates = hasAudio
+    ? [
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+        "video/mp4;codecs=avc1,mp4a.40.2",
+        "video/mp4",
+      ]
+    : [
+        "video/mp4;codecs=avc1.42E01E",
+        "video/mp4;codecs=avc1",
+        "video/mp4",
+      ];
+  const webmCandidates = hasAudio
     ? [
         "video/webm;codecs=vp9,opus",
         "video/webm;codecs=vp8,opus",
@@ -18,6 +29,7 @@ function pickSupportedMimeType(hasAudio) {
         "video/webm;codecs=vp8",
         "video/webm",
       ];
+  const candidates = preferMp4 ? [...mp4Candidates, ...webmCandidates] : webmCandidates;
   for (const mime of candidates) {
     if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(mime)) {
       return mime;
@@ -144,6 +156,7 @@ export async function exportClientWebM({
   audioUrl = "",
   audioStartOffset = 0,
   includeAudio = true,
+  preferMp4 = false,
   filename = "banner_alpha.webm",
   onProgress = null,
 }) {
@@ -190,7 +203,10 @@ export async function exportClientWebM({
   if (audioTrack) tracks.push(audioTrack);
   const combinedStream = new MediaStream(tracks);
 
-  const mimeType = pickSupportedMimeType(Boolean(audioTrack));
+  const mimeType = pickSupportedMimeType(Boolean(audioTrack), preferMp4);
+  const actualFilename = (preferMp4 && mimeType.startsWith("video/mp4"))
+    ? filename.replace(/\.(webm|mov)$/i, ".mp4")
+    : filename.replace(/\.mp4$/i, ".webm");
   const options = {
     videoBitsPerSecond: 16_000_000,
     ...(mimeType ? { mimeType } : {}),
@@ -234,10 +250,10 @@ export async function exportClientWebM({
     await stoppedPromise;
 
     const blob = new Blob(chunks, { type: mimeType || "video/webm" });
-    triggerDownload(blob, filename);
+    triggerDownload(blob, actualFilename);
 
     return {
-      filename,
+      filename: actualFilename,
       sizeBytes: blob.size,
       mimeType: blob.type || mimeType || "video/webm",
       duration: totalDur,

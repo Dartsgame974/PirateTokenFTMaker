@@ -1,8 +1,8 @@
-import { BannerAnimator } from "./animator.js?v=11";
-import { loadBannerFonts } from "./text_texture.js?v=11";
-import { WebGLBannerRenderer } from "./renderer.js?v=11";
-import { exportClientMov, exportClientWebM } from "./client_exporter.js?v=11";
-import { mountColorPicker } from "./color_picker.js?v=11";
+import { BannerAnimator } from "./animator.js?v=13";
+import { loadBannerFonts } from "./text_texture.js?v=13";
+import { WebGLBannerRenderer } from "./renderer.js?v=13";
+import { exportClientMov, exportClientWebM } from "./client_exporter.js?v=13";
+import { mountColorPicker } from "./color_picker.js?v=13";
 
 const LANGUAGE_PRESETS = {
   en: { title: "YOU FOUND", prize: "PIRATE SHOP ACCESS" },
@@ -318,7 +318,7 @@ async function boot() {
     });
   }
   const apiUrls = IS_STATIC
-    ? ["./data/shaders.json?v=12", "./data/animations.json?v=12", "./data/default_state.json?v=12", "./data/layout.json?v=12", "./data/presets.json?v=12"]
+    ? ["./data/shaders.json?v=13", "./data/animations.json?v=13", "./data/default_state.json?v=13", "./data/layout.json?v=13", "./data/presets.json?v=13"]
     : ["./api/shaders", "./api/animations", "./api/default_state", "./api/layout", "./api/presets"];
   try {
     const [shadersResp, animsResp, defResp, layoutResp, presetsResp] = await Promise.all([
@@ -733,7 +733,8 @@ async function runServerExport(format, layerOverride = null) {
 
 async function runSingleClientExport(exportLayer, { prefix = "" } = {}) {
   const status = el("export-status");
-  const fmt = state.clientFormat;
+  const isOpaqueBg = state.exportBg === "green" || state.exportBg === "black";
+  const fmt = isOpaqueBg ? "mp4" : state.clientFormat;
   const bgTag = state.exportBg === "transparent" ? "alpha" : state.exportBg;
   const slug = `${state.animName}_${state.prize}_${exportLayer}_${bgTag}`.replace(/[^a-z0-9]+/gi, "_");
   const filename = `${slug}.${fmt}`;
@@ -743,7 +744,7 @@ async function runSingleClientExport(exportLayer, { prefix = "" } = {}) {
 
   state.layerMode = exportLayer;
   const exporter = fmt === "mov" ? exportClientMov : exportClientWebM;
-  const fmtLabel = fmt === "mov" ? "MOV Alpha" : "WebM";
+  const fmtLabel = fmt === "mov" ? "MOV Alpha" : (isOpaqueBg ? "MP4" : "WebM");
 
   const res = await exporter({
     canvas: el("gl-canvas"),
@@ -757,6 +758,7 @@ async function runSingleClientExport(exportLayer, { prefix = "" } = {}) {
     audioUrl: getActiveAudioUrl(),
     audioStartOffset: getAudioStartOffset(state.animName),
     includeAudio: !state.muted && exportLayer !== "bigprize" && exportLayer !== "rays",
+    preferMp4: isOpaqueBg,
     filename,
     onProgress: (pct, curT, frameIdx, totalFrames) => {
       setExportProgress(true, pct);
