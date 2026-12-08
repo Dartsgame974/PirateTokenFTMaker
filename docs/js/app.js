@@ -1,8 +1,8 @@
-import { BannerAnimator } from "./animator.js";
-import { loadBannerFonts } from "./text_texture.js";
-import { WebGLBannerRenderer } from "./renderer.js";
-import { exportClientMov, exportClientWebM } from "./client_exporter.js";
-import { mountColorPicker } from "./color_picker.js";
+import { BannerAnimator } from "./animator.js?v=9";
+import { loadBannerFonts } from "./text_texture.js?v=9";
+import { WebGLBannerRenderer } from "./renderer.js?v=9";
+import { exportClientMov, exportClientWebM } from "./client_exporter.js?v=9";
+import { mountColorPicker } from "./color_picker.js?v=9";
 
 const LANGUAGE_PRESETS = {
   en: { title: "YOU FOUND", prize: "PIRATE SHOP ACCESS" },

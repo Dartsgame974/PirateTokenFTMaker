@@ -1,7 +1,7 @@
 // 1:1 WebGL2 port of BannerRenderer/render_banner.py using DXBC-decompiled shaders + shared layout_spec.json
 
-import { renderOutlinedTextCanvas, renderBigPrizeMaskCanvas } from "./text_texture.js";
-import { solveLayout } from "./layout.js";
+import { renderOutlinedTextCanvas, renderBigPrizeMaskCanvas } from "./text_texture.js?v=9";
+import { solveLayout } from "./layout.js?v=9";
 
 function mat3Mul(a, b) {
   const out = new Float32Array(9);
