@@ -170,6 +170,7 @@ export class WebGLBannerRenderer {
     this.textMetrics = {};
     this.clearColor = [0, 0, 0, 0];
     this.prizeColorOverride = null;
+    this.compactFraming = false;
   }
 
   async initAssets(defaultRewardUrl) {
@@ -274,13 +275,14 @@ export class WebGLBannerRenderer {
     );
 
     const mRoot = uTransform(rootSt, L.root.w, L.root.h, mat3Identity(), L.root.x, L.root.y);
+    const drawRays = this.layerMode === "all" || this.layerMode === "banner" || this.layerMode === "rays";
     const drawBanner = this.layerMode === "all" || this.layerMode === "banner";
     const drawBigPrize = this.layerMode === "all" || this.layerMode === "bigprize";
 
-    // Layer 0: Image_GodRays (Overlay_Root.OverlaySlot_0)
+    // Layer 0: Image_GodRays (Overlay_Root.OverlaySlot_0) — never tightened so sunburst stays continuous
     // DXBC t0 = Noise_ParticlesRGB, t1 = LowResBlurredNoise
     const gr = state.Image_GodRays;
-    if (drawBanner && gr.visible && gr.opacity * rootOp > 0.001) {
+    if (drawRays && gr.visible && gr.opacity * rootOp > 0.001) {
       const mGr = uTransform(gr, L.godRays.w, L.godRays.h, mRoot, L.godRays.x, L.godRays.y);
       this._bindTex(0, this.textures.noiseParticles);
       this._bindTex(1, this.textures.noiseBlurred);
@@ -311,7 +313,8 @@ export class WebGLBannerRenderer {
     // Layer 1: Text_BigPrize (Overlay_Root.OverlaySlot_2, drawn behind VBox_Reward)
     const bp = state.Text_BigPrize;
     if (drawBigPrize && bp.visible && bp.opacity * rootOp > 0.001) {
-      const mBpBox = uTransform(bp, L.bigPrize.w, L.bigPrize.h, mRoot, L.bigPrize.x, L.bigPrize.y);
+      const bpState = this.compactFraming ? { ...bp, tx: bp.tx * 0.65, sx: (bp.sx ?? 1) * 0.85 } : bp;
+      const mBpBox = uTransform(bpState, L.bigPrize.w, L.bigPrize.h, mRoot, L.bigPrize.x, L.bigPrize.y);
       const mBpTex = mat3Mul(mBpBox, mat3Translate(L.bigPrize.texOffsetX, L.bigPrize.texOffsetY));
       this._bindTex(0, this.textures.bigPrize);
       const bc = bp.color;
@@ -390,16 +393,19 @@ export class WebGLBannerRenderer {
       for (const [sideName, box] of [["Image_LeftSide", L.leftSide], ["Image_RightSide", L.rightSide]]) {
         const ss = state[sideName];
         if (ss.visible && ss.opacity * vbOp > 0.001) {
-          const mSide = uTransform(ss, box.w, box.h, mHb, box.x, box.y);
+          const ssEff = this.compactFraming ? { ...ss, sx: (ss.sx ?? 1.0) * 0.78 } : ss;
+          const mSide = uTransform(ssEff, box.w, box.h, mHb, box.x, box.y);
           const sc = ss.scalars;
           const co = ss.colors;
+          const fillSmall = this.compactFraming ? Math.min(sc["Fill Small"], 0.45) : sc["Fill Small"];
+          const hOffset = this.compactFraming ? (sc.HorizontalOffset || 0.0) * 0.55 : (sc.HorizontalOffset || 0.0);
           this._drawQuad("Message_SideBigLine", mSide, [box.w, box.h], [1, 1, 1, ss.opacity * vbOp], {
-            worldOffset: [(sc.HorizontalOffset || 0.0) * accumScaleX, 0.0],
+            worldOffset: [hOffset * accumScaleX, 0.0],
             extraUniforms: {
-              Skew: sc.Skew, HorizontalOffset: sc.HorizontalOffset,
+              Skew: sc.Skew, HorizontalOffset: hOffset,
               BigLineStartColor: co["Big Line Start Color"], BigLineEndColor: co["Big Line End Color"],
               GlowRange: sc["Glow Range"], GlowIntensity: sc["Glow Intensity"],
-              FillSmall: sc["Fill Small"], SmallLineColor: co["Small Line Color"],
+              FillSmall: fillSmall, SmallLineColor: co["Small Line Color"],
               FillBig: sc["Fill Big"], BorderGlow: sc.BorderGlow,
               Softness: sc.Softness, SelectionColor: [0, 0, 0, 0],
             },

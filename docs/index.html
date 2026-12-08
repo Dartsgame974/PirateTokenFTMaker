@@ -14,19 +14,7 @@
     <!-- TOP BAR -->
     <header class="topbar">
       <div class="brand">
-        <svg class="brand-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="tokenGrad" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FFE624" />
-              <stop offset="50%" stop-color="#F59E0B" />
-              <stop offset="100%" stop-color="#EA580C" />
-            </linearGradient>
-          </defs>
-          <rect x="3" y="3" width="26" height="26" rx="7" fill="url(#tokenGrad)" />
-          <rect x="3.5" y="3.5" width="25" height="25" rx="6.5" stroke="rgba(255,255,255,0.35)" />
-          <circle cx="16" cy="16" r="7" stroke="#1A1204" stroke-width="2" />
-          <path d="M16 11.5L17.4 14.6L20.5 16L17.4 17.4L16 20.5L14.6 17.4L11.5 16L14.6 14.6L16 11.5Z" fill="#1A1204" />
-        </svg>
+        <img class="brand-logo" src="./assets/textures/T_UI_Delilah_ItemShop_Token_L.png" alt="Pirate Token logo" />
         <div class="brand-text">
           <h1 class="wordmark">Pirate Token Studio</h1>
           <span class="subtitle">Banner animations for editors</span>
@@ -202,6 +190,31 @@
               <h2 class="section-title">Banner text</h2>
 
               <label class="field">
+                <span class="field-label">Language preset</span>
+                <div class="select-wrap">
+                  <select id="select-language" class="input-select">
+                    <option value="en" selected>English — YOU FOUND / PIRATE SHOP ACCESS</option>
+                    <option value="fr">Français — VOUS AVEZ TROUVÉ / ACCÈS À LA BOUTIQUE PIRATE</option>
+                    <option value="es">Español — HAS ENCONTRADO / ACCESO A LA TIENDA PIRATA</option>
+                    <option value="es-419">Español (LatAm) — ENCONTRASTE / ACCESO A LA TIENDA PIRATA</option>
+                    <option value="de">Deutsch — GEFUNDEN / ZUGANG ZUM PIRATEN-SHOP</option>
+                    <option value="it">Italiano — HAI TROVATO / ACCESSO AL NEGOZIO PIRATA</option>
+                    <option value="pt-BR">Português (BR) — VOCÊ ENCONTROU / ACESSO À LOJA PIRATA</option>
+                    <option value="pl">Polski — ZNALEZIONO / DOSTĘP DO PIRACKIEGO SKLEPU</option>
+                    <option value="ru">Русский — НАЙДЕНО / ДОСТУП В ПИРАТСКИЙ МАГАЗИН</option>
+                    <option value="tr">Türkçe — BULUNDU / KORSAN DÜKKANI ERİŞİMİ</option>
+                    <option value="ar">العربية — تم العثور على / الوصول إلى متجر القراصنة</option>
+                    <option value="ja">日本語 — 発見 / パイレーツショップへのアクセス</option>
+                    <option value="ko">한국어 — 발견 / 해적 상점 이용권</option>
+                    <option value="zh-Hans">简体中文 — 已发现 / 海盗商店访问权限</option>
+                  </select>
+                  <svg class="icon select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </div>
+              </label>
+
+              <label class="field">
                 <span class="field-label">Top label</span>
                 <div class="input-icon-wrap">
                   <svg class="icon input-leading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -349,11 +362,19 @@
                 </span>
               </label>
 
+              <label class="switch-row" for="chk-compact-framing">
+                <span class="switch-text">Compact framing (keep wings &amp; text inside)</span>
+                <span class="switch">
+                  <input id="chk-compact-framing" type="checkbox" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                </span>
+              </label>
+
               <div class="field">
                 <span class="field-label">Idle hold</span>
                 <select id="select-idle" class="sr-only-select" aria-label="Idle hold">
-                  <option value="3" selected>3 s</option>
-                  <option value="5">5 s</option>
+                  <option value="5" selected>5 s</option>
+                  <option value="3">3 s</option>
                   <option value="0">None</option>
                 </select>
                 <div class="segmented" data-enhance-select="select-idle"></div>
@@ -384,6 +405,7 @@
                   <option value="all" selected>Full banner</option>
                   <option value="banner">Banner only</option>
                   <option value="bigprize">Scrolling text only</option>
+                  <option value="rays">Sunburst rays only</option>
                 </select>
                 <div class="option-cards" data-enhance-layers="select-layer"></div>
               </div>
@@ -393,7 +415,7 @@
           <!-- TAB 3: EXPORT -->
           <div class="tab-panel" data-tab-panel="export">
             <section class="section">
-              <h2 class="section-title">Background</h2>
+              <h2 class="section-title">Background &amp; format</h2>
               <div class="field">
                 <select id="select-export-bg" class="sr-only-select" aria-label="Export background">
                   <option value="transparent" selected>Transparent</option>
@@ -402,6 +424,15 @@
                 </select>
                 <div class="swatch-cards" data-enhance-bg="select-export-bg"></div>
                 <span class="helper-text">Transparent keeps the alpha channel.</span>
+              </div>
+
+              <div class="field">
+                <span class="field-label">Video format (Client GPU)</span>
+                <select id="select-client-format" class="sr-only-select" aria-label="Browser video format">
+                  <option value="mov" selected>MOV (Premiere Pro Alpha)</option>
+                  <option value="webm">WebM (Fast Browser)</option>
+                </select>
+                <div class="segmented" data-enhance-select="select-client-format"></div>
               </div>
             </section>
 
@@ -415,8 +446,8 @@
                       <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
                     </svg>
                     <span class="export-row-text">
-                      <strong>Full video, WebM</strong>
-                      <small>Alpha or green screen, GPU rendered</small>
+                      <strong>Full video</strong>
+                      <small>Alpha or green screen, rendered on your GPU</small>
                     </span>
                   </span>
                   <svg class="icon export-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -453,8 +484,27 @@
                       <line x1="12" y1="4" x2="12" y2="20" />
                     </svg>
                     <span class="export-row-text">
-                      <strong>Scrolling text only, WebM</strong>
+                      <strong>Scrolling text only</strong>
                       <small>Isolated gradient text for blend modes</small>
+                    </span>
+                  </span>
+                  <svg class="icon export-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                </button>
+
+                <button id="btn-export-layers-sep" class="export-row">
+                  <span class="export-row-left">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                      <polyline points="2 12 12 17 22 12" />
+                      <polyline points="2 17 12 22 22 17" />
+                    </svg>
+                    <span class="export-row-text">
+                      <strong>Separate layers (3 files)</strong>
+                      <small>Banner, scrolling text, and continuous sunburst</small>
                     </span>
                   </span>
                   <svg class="icon export-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -530,12 +580,20 @@
             </section>
 
             <div class="export-status-box" id="export-status-box" data-state="idle">
-              <svg class="icon status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="16" x2="12" y2="12" />
-                <line x1="12" y1="8" x2="12.01" y2="8" />
-              </svg>
-              <p id="export-status" class="export-status">Ready to export.</p>
+              <div class="export-status-row">
+                <svg class="icon status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                <p id="export-status" class="export-status">Ready to export.</p>
+              </div>
+              <div id="export-progress-wrap" class="export-progress-wrap hidden">
+                <div class="export-progress-track">
+                  <div id="export-progress-bar" class="export-progress-fill" style="width: 0%"></div>
+                </div>
+                <span id="export-progress-pct" class="export-progress-pct">0%</span>
+              </div>
             </div>
           </div>
         </div>

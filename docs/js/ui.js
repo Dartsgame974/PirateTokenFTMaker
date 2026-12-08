@@ -84,6 +84,11 @@ function buildLayerOptionCards(selectId, container) {
       sub: "For blend modes",
       svg: `<svg width="32" height="20" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="3" y1="8" x2="29" y2="8"/><line x1="6" y1="12" x2="26" y2="12" opacity=".6"/></svg>`,
     },
+    rays: {
+      title: "Sunburst rays",
+      sub: "Continuous glow",
+      svg: `<svg width="32" height="20" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="10" r="3"/><line x1="16" y1="2" x2="16" y2="5"/><line x1="16" y1="15" x2="16" y2="18"/><line x1="7" y1="10" x2="10" y2="10"/><line x1="22" y1="10" x2="25" y2="10"/></svg>`,
+    },
   };
 
   container.innerHTML = "";

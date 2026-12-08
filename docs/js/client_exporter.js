@@ -1,4 +1,8 @@
-// Client-side WebM (VP9/VP8 Alpha) exporter using WebGL2 canvas.captureStream + MediaRecorder + Web Audio
+// Client-side exporters:
+// 1. QuickTime .mov (32-bit RGBA PNG-in-MOV + 16-bit PCM audio) — native Premiere Pro / DaVinci / AE Alpha support
+// 2. WebM (VP9/VP8 Alpha + Opus) via MediaRecorder
+
+import { muxQuickTimeMov } from "./mov_muxer.js";
 
 function pickSupportedMimeType(hasAudio) {
   const candidates = hasAudio
@@ -22,6 +26,115 @@ function pickSupportedMimeType(hasAudio) {
   return "";
 }
 
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+
+async function decodeAlignedPcmAudio({ audioUrl, startTime, totalDur, audioStartOffset }) {
+  if (!audioUrl) return null;
+  try {
+    const resp = await fetch(audioUrl);
+    if (!resp.ok) return null;
+    const buf = await resp.arrayBuffer();
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    try {
+      const decoded = await ctx.decodeAudioData(buf);
+      const sampleRate = decoded.sampleRate || 48000;
+      const channels = Math.min(2, decoded.numberOfChannels || 1);
+      const numSamples = Math.max(1, Math.round(totalDur * sampleRate));
+      const pcm = new Int16Array(numSamples * channels);
+
+      const relOffset = startTime - audioStartOffset; // >0 means skip into audio, <0 means delay audio
+      for (let i = 0; i < numSamples; i++) {
+        const srcSec = relOffset + i / sampleRate;
+        if (srcSec < 0 || srcSec >= decoded.duration) continue;
+        const idx = Math.floor(srcSec * decoded.sampleRate);
+        for (let ch = 0; ch < channels; ch++) {
+          const chData = decoded.getChannelData(Math.min(ch, decoded.numberOfChannels - 1));
+          const s = Math.max(-1, Math.min(1, chData[idx] || 0));
+          pcm[i * channels + ch] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+        }
+      }
+      return {
+        sampleRate,
+        channels,
+        numSamples,
+        pcmBytes: new Uint8Array(pcm.buffer),
+      };
+    } finally {
+      await ctx.close().catch(() => {});
+    }
+  } catch (err) {
+    console.warn("[ClientExport] Audio decode skipped:", err);
+    return null;
+  }
+}
+
+function canvasToPngBytes(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(async (blob) => {
+      if (!blob) return reject(new Error("Canvas PNG encoding failed."));
+      resolve(new Uint8Array(await blob.arrayBuffer()));
+    }, "image/png");
+  });
+}
+
+export async function exportClientMov({
+  canvas,
+  startTime = 0,
+  endTime,
+  fps = 60,
+  renderAtTime,
+  audioUrl = "",
+  audioStartOffset = 0,
+  includeAudio = true,
+  filename = "banner_alpha.mov",
+  onProgress = null,
+}) {
+  const totalDur = Math.max(0.1, endTime - startTime);
+  const nFrames = Math.max(1, Math.round(totalDur * fps));
+
+  if (onProgress) onProgress(0, startTime, 0, nFrames);
+
+  const pcmPromise = includeAudio
+    ? decodeAlignedPcmAudio({ audioUrl, startTime, totalDur, audioStartOffset })
+    : Promise.resolve(null);
+
+  const pngFrames = [];
+  for (let i = 0; i < nFrames; i++) {
+    const t = Math.min(endTime, startTime + i / fps);
+    renderAtTime(t);
+    const pngBytes = await canvasToPngBytes(canvas);
+    pngFrames.push(pngBytes);
+    if (onProgress) onProgress((i + 1) / nFrames, t, i + 1, nFrames);
+  }
+
+  const pcmAudio = await pcmPromise;
+  const movBlob = muxQuickTimeMov({
+    width: canvas.width,
+    height: canvas.height,
+    fps,
+    pngFrames,
+    pcmAudio,
+  });
+
+  triggerDownload(movBlob, filename);
+  return {
+    filename,
+    sizeBytes: movBlob.size,
+    mimeType: "video/quicktime",
+    duration: totalDur,
+  };
+}
+
 export async function exportClientWebM({
   canvas,
   startTime = 0,
@@ -39,6 +152,7 @@ export async function exportClientWebM({
   }
 
   const totalDur = Math.max(0.1, endTime - startTime);
+  const nFrames = Math.max(1, Math.round(totalDur * fps));
   let audioCtx = null;
   let audioSrc = null;
   let audioTrack = null;
@@ -103,7 +217,8 @@ export async function exportClientWebM({
         const elapsed = (now - t0) / 1000.0;
         const curT = Math.min(endTime, startTime + elapsed);
         renderAtTime(curT);
-        if (onProgress) onProgress(Math.min(1, elapsed / totalDur), curT);
+        const pct = Math.min(1, elapsed / totalDur);
+        if (onProgress) onProgress(pct, curT, Math.round(pct * nFrames), nFrames);
         if (elapsed >= totalDur) {
           resolve();
           return;
@@ -113,21 +228,13 @@ export async function exportClientWebM({
       requestAnimationFrame(step);
     });
 
-    // Small settle frame so final frame is flushed
     renderAtTime(endTime);
     await new Promise((r) => setTimeout(r, 80));
     recorder.stop();
     await stoppedPromise;
 
     const blob = new Blob(chunks, { type: mimeType || "video/webm" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    triggerDownload(blob, filename);
 
     return {
       filename,

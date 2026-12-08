@@ -1,7 +1,24 @@
 import { BannerAnimator } from "./animator.js";
 import { loadBannerFonts } from "./text_texture.js";
 import { WebGLBannerRenderer } from "./renderer.js";
-import { exportClientWebM } from "./client_exporter.js";
+import { exportClientMov, exportClientWebM } from "./client_exporter.js";
+
+const LANGUAGE_PRESETS = {
+  en: { title: "YOU FOUND", prize: "PIRATE SHOP ACCESS" },
+  fr: { title: "VOUS AVEZ TROUVÉ", prize: "ACCÈS À LA BOUTIQUE PIRATE" },
+  es: { title: "HAS ENCONTRADO", prize: "ACCESO A LA TIENDA PIRATA" },
+  "es-419": { title: "ENCONTRASTE", prize: "ACCESO A LA TIENDA PIRATA" },
+  de: { title: "GEFUNDEN", prize: "ZUGANG ZUM PIRATEN-SHOP" },
+  it: { title: "HAI TROVATO", prize: "ACCESSO AL NEGOZIO PIRATA" },
+  "pt-BR": { title: "VOCÊ ENCONTROU", prize: "ACESSO À LOJA PIRATA" },
+  pl: { title: "ZNALEZIONO", prize: "DOSTĘP DO PIRACKIEGO SKLEPU" },
+  ru: { title: "НАЙДЕНО", prize: "ДОСТУП В ПИРАТСКИЙ МАГАЗИН" },
+  tr: { title: "BULUNDU", prize: "KORSAN DÜKKANI ERİŞİMİ" },
+  ar: { title: "تم العثور على", prize: "الوصول إلى متجر القراصنة" },
+  ja: { title: "発見", prize: "パイレーツショップへのアクセス" },
+  ko: { title: "발견", prize: "해적 상점 이용권" },
+  "zh-Hans": { title: "已发现", prize: "海盗商店访问权限" },
+};
 
 const IS_STATIC = document.body?.dataset?.static === "1";
 const AUDIO_GOLD_URL = "./assets/audio/SFX_Treasure_Banner_Gold_Tier_NoRamp_V4.wav";
@@ -17,9 +34,11 @@ const state = {
   muted: false,
   skipIntro: false,
   pacing: "reference", // "reference" (~6.8s) | "raw" (16.5s UE curve)
-  idleSec: 3.0,        // gentle idle hold at the end (seconds)
+  idleSec: 5.0,        // gentle idle hold at the end (seconds)
   liveIdleDt: 0.0,     // continuous idle elapsed when loop is off
-  layerMode: "all",    // "all" | "banner" | "bigprize"
+  layerMode: "all",    // "all" | "banner" | "bigprize" | "rays"
+  compactFraming: false,
+  clientFormat: "mov", // "mov" (Premiere Pro Alpha) | "webm"
   exportBg: "transparent", // "transparent" | "green" | "black"
   prizeColor: "auto",      // "auto" | "#FFFFFF" | custom hex
   speed: 1.0,
@@ -209,6 +228,7 @@ function renderOnce(clearColorOverride = null) {
   const idleDt = Math.max(0, state.t - baseEnd) + state.liveIdleDt;
   if (idleDt > 0) applyIdleMotion(evalState, idleDt);
   renderer.layerMode = state.layerMode;
+  renderer.compactFraming = state.compactFraming;
   renderer.prizeColorOverride = state.prizeColor === "auto" ? null : hexToRgb01(state.prizeColor);
   renderer.clearColor = clearColorOverride || [0, 0, 0, 0];
   renderer.renderFrame(evalState, animT + idleDt);
@@ -463,6 +483,19 @@ el("input-prize-color").addEventListener("input", (e) => {
   renderOnce();
 });
 
+el("select-language").addEventListener("change", (e) => {
+  const preset = LANGUAGE_PRESETS[e.target.value];
+  if (!preset) return;
+  state.title = preset.title;
+  state.prize = preset.prize;
+  el("input-title").value = preset.title;
+  el("input-prize").value = preset.prize;
+  if (renderer) {
+    renderer.setTexts(state.title, state.prize);
+    renderOnce();
+  }
+});
+
 // Text inputs & presets
 let textTimer = null;
 function onTextChange() {
@@ -525,6 +558,15 @@ el("chk-skip-intro").addEventListener("change", (e) => {
   }
 });
 
+el("chk-compact-framing").addEventListener("change", (e) => {
+  state.compactFraming = e.target.checked;
+  renderOnce();
+});
+
+el("select-client-format").addEventListener("change", (e) => {
+  state.clientFormat = e.target.value;
+});
+
 async function resetToBuiltInIcon() {
   const imgSel = el("select-image");
   state.imageUrl = imgSel.value || DEFAULT_REWARD_URL;
@@ -574,10 +616,24 @@ el("btn-export-png").addEventListener("click", () => {
 });
 
 function setExportButtonsDisabled(disabled) {
-  for (const id of ["btn-export-png", "btn-export-mp4", "btn-export-mov", "btn-export-bigprize-mov", "btn-export-webm", "btn-export-bigprize-webm"]) {
+  for (const id of [
+    "btn-export-png", "btn-export-mp4", "btn-export-mov", "btn-export-bigprize-mov",
+    "btn-export-webm", "btn-export-bigprize-webm", "btn-export-layers-sep",
+  ]) {
     const b = el(id);
     if (b) b.disabled = disabled;
   }
+}
+
+function setExportProgress(visible, pct = 0) {
+  const wrap = el("export-progress-wrap");
+  const bar = el("export-progress-bar");
+  const pctEl = el("export-progress-pct");
+  if (!wrap || !bar || !pctEl) return;
+  wrap.classList.toggle("hidden", !visible);
+  const clamped = Math.max(0, Math.min(100, Math.round(pct * 100)));
+  bar.style.width = `${clamped}%`;
+  pctEl.textContent = `${clamped}%`;
 }
 
 async function runServerExport(format, layerOverride = null) {
@@ -616,9 +672,46 @@ async function runServerExport(format, layerOverride = null) {
   }
 }
 
+async function runSingleClientExport(exportLayer, { prefix = "" } = {}) {
+  const status = el("export-status");
+  const fmt = state.clientFormat;
+  const bgTag = state.exportBg === "transparent" ? "alpha" : state.exportBg;
+  const slug = `${state.animName}_${state.prize}_${exportLayer}_${bgTag}`.replace(/[^a-z0-9]+/gi, "_");
+  const filename = `${slug}.${fmt}`;
+  const startT = getStartTime(state.animName);
+  const endT = getEndTime();
+  const clearRgba = bgModeToRgba(state.exportBg);
+
+  state.layerMode = exportLayer;
+  const exporter = fmt === "mov" ? exportClientMov : exportClientWebM;
+  const fmtLabel = fmt === "mov" ? "MOV Alpha" : "WebM";
+
+  const res = await exporter({
+    canvas: el("gl-canvas"),
+    startTime: startT,
+    endTime: endT,
+    fps: 60,
+    renderAtTime: (tDisp) => {
+      state.t = tDisp;
+      renderOnce(clearRgba);
+    },
+    audioUrl: getActiveAudioUrl(),
+    audioStartOffset: getAudioStartOffset(state.animName),
+    includeAudio: !state.muted && exportLayer !== "bigprize" && exportLayer !== "rays",
+    filename,
+    onProgress: (pct, curT, frameIdx, totalFrames) => {
+      setExportProgress(true, pct);
+      const frameInfo = totalFrames ? ` • Frame ${frameIdx}/${totalFrames}` : "";
+      status.textContent = `${prefix}Exporting ${fmtLabel} (${exportLayer}, ${bgTag}): ${Math.round(pct * 100)}%${frameInfo}`;
+    },
+  });
+  return res;
+}
+
 async function runClientExport(layerOverride = null) {
   const status = el("export-status");
   setExportButtonsDisabled(true);
+  setExportProgress(true, 0);
   const exportLayer = layerOverride || state.layerMode;
   const prevPlaying = state.playing;
   const prevT = state.t;
@@ -626,37 +719,49 @@ async function runClientExport(layerOverride = null) {
   const prevLayerSelect = el("select-layer")?.value;
 
   setPlaying(false);
-  state.layerMode = exportLayer;
-
-  const bgTag = state.exportBg === "transparent" ? "alpha" : state.exportBg;
-  const slug = `${state.animName}_${state.prize}_${exportLayer}_${bgTag}`.replace(/[^a-z0-9]+/gi, "_");
-  const filename = `${slug}.webm`;
-  const startT = getStartTime(state.animName);
-  const endT = getEndTime();
-  const clearRgba = bgModeToRgba(state.exportBg);
 
   try {
-    const res = await exportClientWebM({
-      canvas: el("gl-canvas"),
-      startTime: startT,
-      endTime: endT,
-      fps: 60,
-      renderAtTime: (tDisp) => {
-        state.t = tDisp;
-        renderOnce(clearRgba);
-      },
-      audioUrl: getActiveAudioUrl(),
-      audioStartOffset: getAudioStartOffset(state.animName),
-      includeAudio: !state.muted && exportLayer !== "bigprize",
-      filename,
-      onProgress: (pct, curT) => {
-        status.textContent = `Recording WebM (${exportLayer}, ${bgTag}): ${Math.round(pct * 100)}% (${curT.toFixed(1)}s / ${endT.toFixed(1)}s)...`;
-      },
-    });
+    const res = await runSingleClientExport(exportLayer);
+    setExportProgress(true, 1);
     const mb = (res.sizeBytes / (1024 * 1024)).toFixed(2);
     status.textContent = `Exported on your PC: ${res.filename} (${mb} MB)`;
   } catch (err) {
+    setExportProgress(false, 0);
     status.textContent = `Client export error: ${err.message}`;
+  } finally {
+    state.layerMode = prevLayerMode;
+    if (el("select-layer") && prevLayerSelect) el("select-layer").value = prevLayerSelect;
+    state.t = prevT;
+    renderOnce();
+    if (prevPlaying) setPlaying(true);
+    setExportButtonsDisabled(false);
+  }
+}
+
+async function runSeparateLayersExport() {
+  const status = el("export-status");
+  setExportButtonsDisabled(true);
+  setExportProgress(true, 0);
+  const prevPlaying = state.playing;
+  const prevT = state.t;
+  const prevLayerMode = state.layerMode;
+  const prevLayerSelect = el("select-layer")?.value;
+
+  setPlaying(false);
+  const layers = ["banner", "bigprize", "rays"];
+  const results = [];
+
+  try {
+    for (let i = 0; i < layers.length; i++) {
+      const layer = layers[i];
+      const res = await runSingleClientExport(layer, { prefix: `[${i + 1}/3] ` });
+      results.push(res.filename);
+    }
+    setExportProgress(true, 1);
+    status.textContent = `Exported 3 separate layers: ${results.join(", ")}`;
+  } catch (err) {
+    setExportProgress(false, 0);
+    status.textContent = `Separate export error: ${err.message}`;
   } finally {
     state.layerMode = prevLayerMode;
     if (el("select-layer") && prevLayerSelect) el("select-layer").value = prevLayerSelect;
@@ -672,5 +777,6 @@ el("btn-export-mov").addEventListener("click", () => runServerExport("mov"));
 el("btn-export-bigprize-mov").addEventListener("click", () => runServerExport("mov", "bigprize"));
 el("btn-export-webm").addEventListener("click", () => runClientExport(null));
 el("btn-export-bigprize-webm").addEventListener("click", () => runClientExport("bigprize"));
+el("btn-export-layers-sep").addEventListener("click", () => runSeparateLayersExport());
 
 boot();
