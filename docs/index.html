@@ -395,6 +395,22 @@
               </label>
 
               <div class="field">
+                <div class="slider-header">
+                  <span class="field-label">Side wings spacing (left &amp; right)</span>
+                  <div class="slider-actions">
+                    <strong class="value-pill" id="val-wing-gap">40 px</strong>
+                    <button type="button" class="btn-reset-slider" data-reset-slider="slider-wing-gap" data-default="40" title="Reset side wings spacing" aria-label="Reset side wings spacing">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1 4 1 10 7 10" />
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <input id="slider-wing-gap" class="range-control" type="range" min="-40" max="160" step="2" value="40" aria-label="Side wings spacing" />
+              </div>
+
+              <div class="field">
                 <span class="field-label">Idle hold</span>
                 <select id="select-idle" class="sr-only-select" aria-label="Idle hold">
                   <option value="5" selected>5 s</option>

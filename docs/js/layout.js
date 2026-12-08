@@ -1,7 +1,7 @@
 // Pure UMG Slate layout solver driven by tools/BannerRenderer/layout_spec.json.
 // Shared 1:1 with tools/BannerRenderer/layout.py and verified by tests/layout_parity.mjs.
 
-export function solveLayout(spec, state, metrics, imageScale = 1.0, imageOffsetY = 0.0) {
+export function solveLayout(spec, state, metrics, imageScale = 1.0, imageOffsetY = 0.0, wingGap = null) {
   const vpW = spec.viewport.width;
   const grW = spec.godRays.width;
   const grH = spec.godRays.height;
@@ -100,8 +100,10 @@ export function solveLayout(spec, state, metrics, imageScale = 1.0, imageOffsetY
   const sideW = hbSpec.sideWidth;
   const sideH = hbSpec.sideHeight;
   const wpoPad = hbSpec.bracketsWpoPadding ?? 0.0;
-  const padL = hbSpec.leftSideSlotPaddingRight + wpoPad;
-  const padR = hbSpec.rightSideSlotPaddingLeft + wpoPad;
+  const baseGapL = wingGap !== null && wingGap !== undefined ? wingGap : hbSpec.leftSideSlotPaddingRight;
+  const baseGapR = wingGap !== null && wingGap !== undefined ? wingGap : hbSpec.rightSideSlotPaddingLeft;
+  const padL = baseGapL + wpoPad;
+  const padR = baseGapR + wpoPad;
 
   const hbox2W = (sideW + padL) + bracketsW + (padR + sideW);
   const hbox2H = Math.max(sideH, bracketsH);

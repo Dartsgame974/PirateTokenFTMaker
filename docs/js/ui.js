@@ -219,9 +219,10 @@ function initUI() {
   // 4. Slider progress fill + Reset buttons
   const scaleSlider = document.getElementById("slider-img-scale");
   const offsetSlider = document.getElementById("slider-img-offset-y");
+  const wingGapSlider = document.getElementById("slider-wing-gap");
   const scrubber = document.getElementById("scrubber");
 
-  [scaleSlider, offsetSlider].forEach((sl) => {
+  [scaleSlider, offsetSlider, wingGapSlider].forEach((sl) => {
     if (!sl) return;
     setRangeProgress(sl);
     sl.addEventListener("input", () => setRangeProgress(sl));

@@ -53,6 +53,7 @@ const state = {
   imageDataUrl: "",
   imageScale: 1.0,
   imageOffsetY: 0.0,
+  wingGap: 40.0,
 };
 
 // Maps display time (seconds) -> raw UE animation time (seconds)
@@ -229,6 +230,7 @@ function renderOnce(clearColorOverride = null) {
   if (idleDt > 0) applyIdleMotion(evalState, idleDt);
   renderer.layerMode = state.layerMode;
   renderer.compactFraming = state.compactFraming;
+  renderer.wingGap = state.wingGap;
   renderer.prizeColorOverride = state.prizeColor === "auto" ? null : hexToRgb01(state.prizeColor);
   renderer.clearColor = clearColorOverride || [0, 0, 0, 0];
   renderer.renderFrame(evalState, animT + idleDt);
@@ -549,6 +551,15 @@ el("slider-img-offset-y").addEventListener("input", (e) => {
   }
 });
 
+el("slider-wing-gap").addEventListener("input", (e) => {
+  state.wingGap = parseFloat(e.target.value);
+  el("val-wing-gap").textContent = `${Math.round(state.wingGap)} px`;
+  if (renderer) {
+    renderer.wingGap = state.wingGap;
+    renderOnce();
+  }
+});
+
 el("chk-skip-intro").addEventListener("change", (e) => {
   state.skipIntro = e.target.checked;
   if (state.skipIntro && state.t < getStartTime(state.animName)) {
@@ -660,6 +671,7 @@ async function runServerExport(format, layerOverride = null) {
         imageDataUrl: state.imageDataUrl,
         imageScale: state.imageScale,
         imageOffsetY: state.imageOffsetY,
+        wingGap: state.wingGap,
       }),
     });
     const data = await resp.json();

@@ -171,6 +171,7 @@ export class WebGLBannerRenderer {
     this.clearColor = [0, 0, 0, 0];
     this.prizeColorOverride = null;
     this.compactFraming = false;
+    this.wingGap = 40.0;
   }
 
   async initAssets(defaultRewardUrl) {
@@ -271,7 +272,8 @@ export class WebGLBannerRenderer {
         bigPrize: this.textMetrics.bigPrize,
       },
       this.imageScale,
-      this.imageOffsetY
+      this.imageOffsetY,
+      this.wingGap
     );
 
     const mRoot = uTransform(rootSt, L.root.w, L.root.h, mat3Identity(), L.root.x, L.root.y);
