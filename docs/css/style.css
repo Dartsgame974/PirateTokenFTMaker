@@ -29,6 +29,10 @@
 
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Lilita One", "Inter", system-ui, sans-serif;
+
+  --check-size: 16px;
+  --check-a: #2b2b30;
+  --check-b: #3d3d44;
 }
 
 *,
@@ -268,14 +272,11 @@ body {
 }
 
 .swatch-checker {
-  background-color: #242833;
-  background-image: conic-gradient(
-    #3c4252 90deg,
-    #242833 90deg 180deg,
-    #3c4252 180deg 270deg,
-    #242833 270deg
-  );
-  background-size: 8px 8px;
+  --check-size: 4px;
+}
+
+.swatch-box.swatch-checker {
+  --check-size: 8px;
 }
 
 .swatch-green {
@@ -321,15 +322,16 @@ body {
   background: #00FF00;
 }
 
-.viewport-wrap[data-backdrop="checker"] {
-  background-color: #242833;
-  background-image: conic-gradient(
-    #3c4252 90deg,
-    #242833 90deg 180deg,
-    #3c4252 180deg 270deg,
-    #242833 270deg
+.checkerboard,
+#viewport-wrap[data-backdrop="checker"] {
+  background-color: var(--check-a);
+  background-image: repeating-conic-gradient(
+    var(--check-b) 0% 25%,
+    var(--check-a) 0% 50%
   );
-  background-size: 24px 24px;
+  background-size: calc(var(--check-size) * 2) calc(var(--check-size) * 2);
+  background-position: 0 0;
+  background-repeat: repeat;
 }
 
 #gl-canvas {
@@ -823,14 +825,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #242833;
-  background-image: conic-gradient(
-    #3c4252 90deg,
-    #242833 90deg 180deg,
-    #3c4252 180deg 270deg,
-    #242833 270deg
-  );
-  background-size: 14px 14px;
+  --check-size: 8px;
 }
 
 .icon-thumb-wrap img {

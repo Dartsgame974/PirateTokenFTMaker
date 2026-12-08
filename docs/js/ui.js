@@ -134,7 +134,7 @@ function buildBackgroundSwatchCards(selectId, container) {
     card.type = "button";
     card.className = "opt-card" + (opt.value === select.value ? " active" : "");
     card.dataset.value = opt.value;
-    card.innerHTML = `<span class="swatch-box ${info.swatchClass}" aria-hidden="true"></span><strong>${info.title}</strong>`;
+    card.innerHTML = `<span class="swatch-box ${info.swatchClass}${opt.value === "transparent" ? " checkerboard" : ""}" aria-hidden="true"></span><strong>${info.title}</strong>`;
     card.addEventListener("click", () => {
       if (select.value !== opt.value) {
         select.value = opt.value;
