@@ -2,7 +2,7 @@
 // 1. QuickTime .mov (32-bit RGBA PNG-in-MOV + 16-bit PCM audio) — native Premiere Pro / DaVinci / AE Alpha support
 // 2. WebM (VP9/VP8 Alpha + Opus) via MediaRecorder
 
-import { muxQuickTimeMov } from "./mov_muxer.js?v=13";
+import { muxQuickTimeMov } from "./mov_muxer.js?v=14";
 
 function pickSupportedMimeType(hasAudio, preferMp4 = false) {
   const mp4Candidates = hasAudio

@@ -1,8 +1,8 @@
-import { BannerAnimator } from "./animator.js?v=13";
-import { loadBannerFonts } from "./text_texture.js?v=13";
-import { WebGLBannerRenderer } from "./renderer.js?v=13";
-import { exportClientMov, exportClientWebM } from "./client_exporter.js?v=13";
-import { mountColorPicker } from "./color_picker.js?v=13";
+import { BannerAnimator } from "./animator.js?v=14";
+import { loadBannerFonts } from "./text_texture.js?v=14";
+import { WebGLBannerRenderer } from "./renderer.js?v=14";
+import { exportClientMov, exportClientWebM } from "./client_exporter.js?v=14";
+import { mountColorPicker } from "./color_picker.js?v=14";
 
 const LANGUAGE_PRESETS = {
   en: { title: "YOU FOUND", prize: "PIRATE SHOP ACCESS" },
@@ -22,6 +22,7 @@ const LANGUAGE_PRESETS = {
 };
 
 const IS_STATIC = document.body?.dataset?.static === "1";
+const AUDIO_PIRATE_URL = "./assets/audio/SFX_PirateToken_WithMusic.wav";
 const AUDIO_GOLD_URL = "./assets/audio/SFX_Treasure_Banner_Gold_Tier_NoRamp_V4.wav";
 const AUDIO_SILVER_URL = "./assets/audio/Treasure_Banners_SFX_009_007_no_ramp_Silver.wav";
 const DEFAULT_REWARD_URL = "./assets/textures/T_UI_Delilah_ItemShop_Token_L.png";
@@ -95,7 +96,19 @@ function getStartTime(animName) {
   return 0.0;
 }
 
+function getEffectiveTier(animName) {
+  if (state.tier === "auto") {
+    if (animName.includes("Supreme")) return state.pacing === "reference" ? "pirate" : "gold";
+    return "silver";
+  }
+  return state.tier;
+}
+
 function getAudioStartOffset(animName) {
+  const effective = getEffectiveTier(animName);
+  if (effective === "pirate") {
+    return 0.0; // Extracted 10.0..21.8s matches 0.0..11.8s reference timing 1:1
+  }
   if (state.pacing === "reference" && animName.includes("Supreme") && animName !== "Appear_Supreme_2explosions") {
     return -0.35; // WAV 0.35s starts at t=0 -> explosion peak 1.80s aligns with visual burst at 1.45s
   }
@@ -146,28 +159,31 @@ function bgModeToRgba(bgMode) {
 
 let animator = null;
 let renderer = null;
+const audioPirate = new Audio(AUDIO_PIRATE_URL);
 const audioGold = new Audio(AUDIO_GOLD_URL);
 const audioSilver = new Audio(AUDIO_SILVER_URL);
-for (const a of [audioGold, audioSilver]) {
+for (const a of [audioPirate, audioGold, audioSilver]) {
   a.preload = "auto";
 }
 
 function getActiveAudioUrl() {
-  const effective = state.tier === "auto" ? (state.animName.includes("Supreme") ? "gold" : "silver") : state.tier;
+  const effective = getEffectiveTier(state.animName);
+  if (effective === "pirate") return AUDIO_PIRATE_URL;
   if (effective === "gold") return AUDIO_GOLD_URL;
   if (effective === "silver") return AUDIO_SILVER_URL;
   return "";
 }
 
 function getActiveAudio() {
-  const effective = state.tier === "auto" ? (state.animName.includes("Supreme") ? "gold" : "silver") : state.tier;
+  const effective = getEffectiveTier(state.animName);
+  if (effective === "pirate") return audioPirate;
   if (effective === "gold") return audioGold;
   if (effective === "silver") return audioSilver;
   return null;
 }
 
 function stopAllAudio() {
-  for (const a of [audioGold, audioSilver]) {
+  for (const a of [audioPirate, audioGold, audioSilver]) {
     a.pause();
   }
 }
@@ -318,7 +334,7 @@ async function boot() {
     });
   }
   const apiUrls = IS_STATIC
-    ? ["./data/shaders.json?v=13", "./data/animations.json?v=13", "./data/default_state.json?v=13", "./data/layout.json?v=13", "./data/presets.json?v=13"]
+    ? ["./data/shaders.json?v=14", "./data/animations.json?v=14", "./data/default_state.json?v=14", "./data/layout.json?v=14", "./data/presets.json?v=14"]
     : ["./api/shaders", "./api/animations", "./api/default_state", "./api/layout", "./api/presets"];
   try {
     const [shadersResp, animsResp, defResp, layoutResp, presetsResp] = await Promise.all([
