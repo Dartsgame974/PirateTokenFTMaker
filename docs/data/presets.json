@@ -1,0 +1,30 @@
+[
+  {
+    "name": "T_UI_Delilah_ItemShop_Token_L",
+    "url": "./assets/textures/T_UI_Delilah_ItemShop_Token_L.png"
+  },
+  {
+    "name": "T_Icon_BR_Consumable_LuckyLocator_ui",
+    "url": "./assets/textures/T_Icon_BR_Consumable_LuckyLocator_ui.png"
+  },
+  {
+    "name": "T_Icon_BR_Consumable_RelicExtractor_ui",
+    "url": "./assets/textures/T_Icon_BR_Consumable_RelicExtractor_ui.png"
+  },
+  {
+    "name": "T_Icon_BR_Consumable_RelicFinder_ui",
+    "url": "./assets/textures/T_Icon_BR_Consumable_RelicFinder_ui.png"
+  },
+  {
+    "name": "T_Icon_BR_Gadgets_SmugglersKey_ui_L",
+    "url": "./assets/textures/T_Icon_BR_Gadgets_SmugglersKey_ui_L.png"
+  },
+  {
+    "name": "T_Icon_Consumable_fireworks_ui",
+    "url": "./assets/textures/T_Icon_Consumable_fireworks_ui.png"
+  },
+  {
+    "name": "T_UI_SpriteExtraction_SpriteDust_Color_256",
+    "url": "./assets/textures/T_UI_SpriteExtraction_SpriteDust_Color_256.png"
+  }
+]

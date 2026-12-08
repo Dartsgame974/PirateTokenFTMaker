@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pirate Token Studio — Fortnite Banner Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body data-static="1">
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="tokenGrad" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFE624" />
+              <stop offset="50%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#EA580C" />
+            </linearGradient>
+          </defs>
+          <rect x="3" y="3" width="26" height="26" rx="7" fill="url(#tokenGrad)" />
+          <rect x="3.5" y="3.5" width="25" height="25" rx="6.5" stroke="rgba(255,255,255,0.35)" />
+          <circle cx="16" cy="16" r="7" stroke="#1A1204" stroke-width="2" />
+          <path d="M16 11.5L17.4 14.6L20.5 16L17.4 17.4L16 20.5L14.6 17.4L11.5 16L14.6 14.6L16 11.5Z" fill="#1A1204" />
+        </svg>
+        <div class="brand-text">
+          <h1 class="wordmark">Pirate Token Studio</h1>
+          <span class="subtitle">Banner animations for editors</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="badge" id="status-badge">Loading...</span>
+        <span class="spec-chip">1920 x 1080 / 60 fps</span>
+        <button type="button" id="btn-header-export" class="btn btn-primary btn-sm">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Export</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT STAGE -->
+      <section class="stage-column">
+        <div class="stage-toolbar">
+          <span class="stage-label">Preview background</span>
+          <div class="backdrop-pills" id="backdrop-pills" role="group" aria-label="Preview background">
+            <button type="button" class="pill-btn active" data-backdrop="storm">
+              <span class="swatch swatch-storm" aria-hidden="true"></span>
+              <span>Sky</span>
+            </button>
+            <button type="button" class="pill-btn" data-backdrop="checker">
+              <span class="swatch swatch-checker" aria-hidden="true"></span>
+              <span>Transparent</span>
+            </button>
+            <button type="button" class="pill-btn" data-backdrop="green">
+              <span class="swatch swatch-green" aria-hidden="true"></span>
+              <span>Green</span>
+            </button>
+            <button type="button" class="pill-btn" data-backdrop="dark">
+              <span class="swatch swatch-dark" aria-hidden="true"></span>
+              <span>Dark</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="viewport-stage">
+          <div class="viewport-wrap" id="viewport-wrap" data-backdrop="storm">
+            <canvas id="gl-canvas" width="1920" height="1080"></canvas>
+          </div>
+        </div>
+
+        <div class="transport-bar">
+          <div class="transport-buttons">
+            <button id="btn-play" class="btn btn-primary btn-play" title="Play or pause preview">
+              <svg id="icon-play" class="icon" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <svg id="icon-pause" class="icon hidden" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+              <span id="label-play">Play</span>
+            </button>
+            <button id="btn-restart" class="btn btn-icon" title="Restart from beginning" aria-label="Restart">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+            </button>
+            <button id="btn-loop" class="btn btn-icon active" title="Toggle loop playback" aria-label="Loop">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9" />
+                <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                <polyline points="7 23 3 19 7 15" />
+                <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+              </svg>
+            </button>
+            <button id="btn-mute" class="btn btn-icon" title="Mute or unmute sound" aria-label="Mute">
+              <svg id="icon-vol" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              </svg>
+              <svg id="icon-mute" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="scrubber-wrap">
+            <input id="scrubber" class="range-scrubber" type="range" min="0" max="6.8" step="0.005" value="0" aria-label="Timeline scrubber" />
+          </div>
+
+          <div class="transport-meta">
+            <div class="timecode">
+              <span id="time-current">00.00 s</span>
+              <span class="sep">/</span>
+              <span id="time-total">6.80 s</span>
+            </div>
+            <span id="frame-counter" class="frame-badge">Frame 0</span>
+            <div class="speed-select-wrap">
+              <select id="select-speed" class="speed-pill" title="Preview playback speed" aria-label="Playback speed">
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2.0x</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT INSPECTOR -->
+      <aside class="inspector" id="inspector">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="content" role="tab" aria-selected="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+            <span>Content</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="animation" role="tab" aria-selected="false">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>Timing</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="export" role="tab" aria-selected="false">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Export</span>
+          </button>
+        </div>
+
+        <div class="inspector-scroll">
+          <!-- TAB 1: CONTENT -->
+          <div class="tab-panel active" data-tab-panel="content">
+            <section class="section">
+              <h2 class="section-title">Quick presets</h2>
+              <div class="quick-presets">
+                <button type="button" class="chip" data-anim="Appear_Supreme" data-title="YOU FOUND" data-prize="PIRATE SHOP ACCESS">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 8v8M8 12h8" />
+                  </svg>
+                  <span>Pirate Shop</span>
+                </button>
+                <button type="button" class="chip" data-anim="Appear_Standard" data-title="YOU FOUND" data-prize="JAM TRACK">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                  </svg>
+                  <span>Jam Track</span>
+                </button>
+                <button type="button" class="chip" data-anim="Appear_Supreme" data-title="YOU FOUND" data-prize="GOLD OUTFIT">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                  <span>Gold Outfit</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="section">
+              <h2 class="section-title">Banner text</h2>
+
+              <label class="field">
+                <span class="field-label">Top label</span>
+                <div class="input-icon-wrap">
+                  <svg class="icon input-leading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                    <line x1="7" y1="7" x2="7.01" y2="7" />
+                  </svg>
+                  <input id="input-title" type="text" class="input-text has-leading" value="YOU FOUND" />
+                </div>
+              </label>
+
+              <label class="field">
+                <span class="field-label">Main title</span>
+                <div class="input-icon-wrap">
+                  <svg class="icon input-leading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="4 7 4 4 20 4 20 7" />
+                    <line x1="9" y1="20" x2="15" y2="20" />
+                    <line x1="12" y1="4" x2="12" y2="20" />
+                  </svg>
+                  <input id="input-prize" type="text" class="input-text has-leading" value="PIRATE SHOP ACCESS" />
+                </div>
+                <span class="helper-text">Also drives the scrolling background text.</span>
+              </label>
+
+              <div class="field">
+                <span class="field-label">Title color</span>
+                <div class="color-row" id="prize-color-row">
+                  <select id="select-prize-color" class="sr-only-select" aria-label="Title color">
+                    <option value="auto" selected>Gold</option>
+                    <option value="#FFFFFF">White</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                  <div class="segmented" data-enhance-select="select-prize-color"></div>
+                  <input id="input-prize-color" type="color" class="input-color hidden" value="#ffffff" title="Pick custom title color" />
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <h2 class="section-title">Reward icon</h2>
+
+              <div class="icon-preview-row">
+                <div class="icon-thumb-wrap">
+                  <img id="icon-preview-img" alt="Selected reward icon" />
+                </div>
+                <div class="icon-preview-info">
+                  <span class="icon-preview-name" id="icon-preview-name">Pirate Shop Token</span>
+                  <span class="icon-preview-meta" id="icon-preview-meta">Built-in icon</span>
+                </div>
+                <button type="button" id="btn-reset-icon" class="btn btn-ghost btn-xs hidden">Reset</button>
+              </div>
+
+              <label class="field">
+                <span class="field-label">Choose a reward icon</span>
+                <div class="select-wrap">
+                  <select id="select-image" class="input-select"></select>
+                  <svg class="icon select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </div>
+              </label>
+
+              <div class="field">
+                <span class="field-label">Custom image</span>
+                <label class="dropzone" id="dropzone">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span id="dropzone-label">Drop an image or browse</span>
+                  <input id="input-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="slider-header">
+                  <span class="field-label">Icon size</span>
+                  <div class="slider-actions">
+                    <strong class="value-pill" id="val-img-scale">100%</strong>
+                    <button type="button" class="btn-reset-slider" data-reset-slider="slider-img-scale" data-default="1.0" title="Reset icon size" aria-label="Reset icon size">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1 4 1 10 7 10" />
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <input id="slider-img-scale" class="range-control" type="range" min="0.4" max="2.2" step="0.05" value="1.0" aria-label="Icon size" />
+              </div>
+
+              <div class="field">
+                <div class="slider-header">
+                  <span class="field-label">Vertical offset</span>
+                  <div class="slider-actions">
+                    <strong class="value-pill" id="val-img-offset-y">0 px</strong>
+                    <button type="button" class="btn-reset-slider" data-reset-slider="slider-img-offset-y" data-default="0" title="Reset vertical offset" aria-label="Reset vertical offset">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1 4 1 10 7 10" />
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <input id="slider-img-offset-y" class="range-control" type="range" min="-60" max="60" step="1" value="0" aria-label="Vertical offset" />
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 2: TIMING -->
+          <div class="tab-panel" data-tab-panel="animation">
+            <section class="section">
+              <h2 class="section-title">Animation &amp; pacing</h2>
+
+              <label class="field">
+                <span class="field-label">Animation style</span>
+                <div class="select-wrap">
+                  <select id="select-anim" class="input-select">
+                    <option value="Appear_Supreme" selected>Supreme (Full)</option>
+                    <option value="Appear_Standard">Standard</option>
+                    <option value="Appear_Supreme_instant">Supreme (Instant)</option>
+                    <option value="Appear_Supreme_delayed">Supreme (Delayed)</option>
+                    <option value="Appear_Supreme_2explosions">Supreme (Double Burst)</option>
+                    <option value="Disappear">Exit</option>
+                  </select>
+                  <svg class="icon select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </div>
+              </label>
+
+              <div class="field">
+                <span class="field-label">Pacing</span>
+                <select id="select-pacing" class="sr-only-select" aria-label="Pacing">
+                  <option value="reference" selected>Fast overlay (6.8 s)</option>
+                  <option value="raw">Original (16.5 s)</option>
+                </select>
+                <div class="segmented" data-enhance-select="select-pacing"></div>
+              </div>
+
+              <label class="switch-row" for="chk-skip-intro">
+                <span class="switch-text">Skip intro delay</span>
+                <span class="switch">
+                  <input id="chk-skip-intro" type="checkbox" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                </span>
+              </label>
+
+              <div class="field">
+                <span class="field-label">Idle hold</span>
+                <select id="select-idle" class="sr-only-select" aria-label="Idle hold">
+                  <option value="3" selected>3 s</option>
+                  <option value="5">5 s</option>
+                  <option value="0">None</option>
+                </select>
+                <div class="segmented" data-enhance-select="select-idle"></div>
+              </div>
+            </section>
+
+            <section class="section">
+              <h2 class="section-title">Audio &amp; layers</h2>
+
+              <label class="field">
+                <span class="field-label">Sound effect</span>
+                <div class="select-wrap">
+                  <select id="select-tier" class="input-select">
+                    <option value="auto" selected>Auto</option>
+                    <option value="gold">Gold</option>
+                    <option value="silver">Silver</option>
+                    <option value="none">None</option>
+                  </select>
+                  <svg class="icon select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </div>
+              </label>
+
+              <div class="field">
+                <span class="field-label">Visible layers</span>
+                <select id="select-layer" class="sr-only-select" aria-label="Visible layers">
+                  <option value="all" selected>Full banner</option>
+                  <option value="banner">Banner only</option>
+                  <option value="bigprize">Scrolling text only</option>
+                </select>
+                <div class="option-cards" data-enhance-layers="select-layer"></div>
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 3: EXPORT -->
+          <div class="tab-panel" data-tab-panel="export">
+            <section class="section">
+              <h2 class="section-title">Background</h2>
+              <div class="field">
+                <select id="select-export-bg" class="sr-only-select" aria-label="Export background">
+                  <option value="transparent" selected>Transparent</option>
+                  <option value="green">Green screen</option>
+                  <option value="black">Solid black</option>
+                </select>
+                <div class="swatch-cards" data-enhance-bg="select-export-bg"></div>
+                <span class="helper-text">Transparent keeps the alpha channel.</span>
+              </div>
+            </section>
+
+            <section class="section">
+              <h2 class="section-title">Export from your browser</h2>
+              <div class="export-list">
+                <button id="btn-export-webm" class="btn btn-primary export-primary-row">
+                  <span class="export-row-left">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="23 7 16 12 23 17 23 7" />
+                      <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                    </svg>
+                    <span class="export-row-text">
+                      <strong>Full video, WebM</strong>
+                      <small>Alpha or green screen, GPU rendered</small>
+                    </span>
+                  </span>
+                  <svg class="icon export-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                </button>
+
+                <button id="btn-export-png" class="export-row">
+                  <span class="export-row-left">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                    <span class="export-row-text">
+                      <strong>Current frame, PNG</strong>
+                      <small>Still image with alpha or chosen backdrop</small>
+                    </span>
+                  </span>
+                  <svg class="icon export-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                </button>
+
+                <button id="btn-export-bigprize-webm" class="export-row">
+                  <span class="export-row-left">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="4 7 4 4 20 4 20 7" />
+                      <line x1="9" y1="20" x2="15" y2="20" />
+                      <line x1="12" y1="4" x2="12" y2="20" />
+                    </svg>
+                    <span class="export-row-text">
+                      <strong>Scrolling text only, WebM</strong>
+                      <small>Isolated gradient text for blend modes</small>
+                    </span>
+                  </span>
+                  <svg class="icon export-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                </button>
+              </div>
+            </section>
+
+            <section class="section" data-server-only="1">
+              <div class="section-heading-row">
+                <h2 class="section-title">Local studio export</h2>
+                <span class="local-badge">Local</span>
+              </div>
+              <div class="export-list">
+                <button id="btn-export-mp4" class="export-row" data-server-only="1">
+                  <span class="export-row-left">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <polygon points="23 7 16 12 23 17 23 7" />
+                      <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                    </svg>
+                    <span class="export-row-text">
+                      <strong>Full video, MP4</strong>
+                      <small>H.264 60 fps for quick sharing</small>
+                    </span>
+                  </span>
+                  <svg class="icon export-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                </button>
+
+                <button id="btn-export-mov" class="export-row" data-server-only="1">
+                  <span class="export-row-left">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                    <span class="export-row-text">
+                      <strong>Master MOV, ProRes 4444</strong>
+                      <small>10-bit alpha channel for NLE editing</small>
+                    </span>
+                  </span>
+                  <svg class="icon export-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                </button>
+
+                <button id="btn-export-bigprize-mov" class="export-row" data-server-only="1">
+                  <span class="export-row-left">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="4 7 4 4 20 4 20 7" />
+                      <line x1="9" y1="20" x2="15" y2="20" />
+                      <line x1="12" y1="4" x2="12" y2="20" />
+                    </svg>
+                    <span class="export-row-text">
+                      <strong>Scrolling text only, MOV</strong>
+                      <small>ProRes 4444 alpha text pass</small>
+                    </span>
+                  </span>
+                  <svg class="icon export-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                </button>
+              </div>
+            </section>
+
+            <div class="export-status-box" id="export-status-box" data-state="idle">
+              <svg class="icon status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              <p id="export-status" class="export-status">Ready to export.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- STICKY INSPECTOR FOOTER -->
+        <div class="inspector-footer">
+          <button type="button" id="btn-footer-export" class="btn btn-primary btn-footer-main">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="23 7 16 12 23 17 23 7" />
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+            </svg>
+            <span>Export video</span>
+          </button>
+          <button type="button" id="btn-footer-png" class="btn btn-ghost btn-footer-png">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            <span>Save PNG</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+{
+  "_comment": "Exact UMG WidgetTree & DynamicUI layout constants from WBP_DelilahTreasureHunt_RewardWon.json and UIScene_DelilahTreasureHunt_RewardWon.json. Single source of truth shared by Python (BannerRenderer) and WebGL2 (BannerWeb).",
+  "viewport": {
+    "width": 1920.0,
+    "height": 1080.0
+  },
+  "upperCenterSlot": {
+    "_source": "UIScene_DelilahTreasureHunt_RewardWon: DynamicUI.HUD.Fort.Athena.UpperCenter.Slot",
+    "topY": 70.0
+  },
+  "sizeBox0": {
+    "_source": "WBP_DelilahTreasureHunt_RewardWon: SizeBox_0",
+    "maxDesiredWidth": 672.0
+  },
+  "godRays": {
+    "_source": "WBP_DelilahTreasureHunt_RewardWon: Image_GodRays (Overlay_Root.OverlaySlot_0, HAlign_Center, VAlign_Center, non-Collapsed -> defines Overlay_Root desired height 800)",
+    "width": 1920.0,
+    "height": 800.0
+  },
+  "fontBurbankRegularBlack": {
+    "_source": "Burbank.json -> BurbankBigRegular-Black.ttf FreeType hhea metrics",
+    "dpiScale": 1.3333333333333333,
+    "ascentRatio": 0.95384615,
+    "descentRatio": 0.3
+  },
+  "overlayPrize": {
+    "_source": "WBP_DelilahTreasureHunt_RewardWon: OverlayPrize + SizeBox_1 + ScaleBox_0 (ScaleToFitY) + Image_RewardBG + Image_Circles",
+    "rewardBgWidth": 200.0,
+    "rewardBgHeight": 200.0,
+    "rewardHeightOverride": 120.0,
+    "circlesWidth": 160.0,
+    "circlesHeight": 160.0
+  },
+  "horizontalBox2": {
+    "_source": "WBP_DelilahTreasureHunt_RewardWon: VBox_Reward.VerticalBoxSlot_9 (PadTop=-50) > HorizontalBox_2",
+    "vboxSlotPaddingTop": -50.0,
+    "sideWidth": 350.0,
+    "sideHeight": 80.0,
+    "leftSideSlotPaddingRight": 40.0,
+    "rightSideSlotPaddingLeft": 40.0,
+    "bracketsWpoPadding": 50.0
+  },
+  "borderBrackets": {
+    "_source": "WBP_DelilahTreasureHunt_RewardWon: CommonBorder Border_Brackets (Padding Top=20, Bottom=20)",
+    "padding": {
+      "left": 0.0,
+      "top": 20.0,
+      "right": 0.0,
+      "bottom": 20.0
+    }
+  },
+  "textPrizeWon": {
+    "_source": "WBP_DelilahTreasureHunt_RewardWon: Text_PrizeWon + VerticalBox_1.VerticalBoxSlot_1",
+    "ueFontSize": 22.5,
+    "outlineSizeUmg": 12.0,
+    "strokeRadiusPx": 6,
+    "shadowOffset": [0.0, 2.0],
+    "lineHeightPct": 0.6,
+    "wrapTextAt": 0.0,
+    "toUpper": true,
+    "slotPadding": {
+      "left": 0.0,
+      "top": 12.0,
+      "right": 0.0,
+      "bottom": 4.0
+    }
+  },
+  "textPrizeName": {
+    "_source": "WBP_DelilahTreasureHunt_RewardWon: Text_PrizeName + VerticalBox_1.VerticalBoxSlot_2",
+    "ueFontSize": 30.0,
+    "outlineSizeUmg": 10.0,
+    "strokeRadiusPx": 5,
+    "shadowOffset": [0.0, 2.0],
+    "lineHeightPct": 0.5,
+    "wrapTextAt": 400.0,
+    "toUpper": true,
+    "slotPadding": {
+      "left": 10.0,
+      "top": -16.0,
+      "right": 10.0,
+      "bottom": 5.0
+    }
+  },
+  "textBigPrize": {
+    "_source": "WBP_DelilahTreasureHunt_RewardWon: Text_BigPrize (Overlay_Root.OverlaySlot_2, HAlign_Center, VAlign_Top)",
+    "ueFontSize": 97.5,
+    "shadowOffset": [1.0, 106.59806],
+    "shadowColor": [0.028125, 0.01502, 0.003865, 0.1],
+    "toUpper": true
+  }
+}
